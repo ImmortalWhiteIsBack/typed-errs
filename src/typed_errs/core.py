@@ -358,7 +358,9 @@ class Err(Generic[E]):
             f"   {BLUE}╭─[{RESET}{BOLD}{d.filename}:"
             f"{d.line_num}:{d.col_start + 1}{RESET}{BLUE}]{RESET}"
         )
-        print(f"{d.line_num:2} {BLUE}│{RESET} {d.line_text}")
+        line_number = f"{d.line_num:2}"
+        print(f"{line_number} {BLUE}│{RESET} {d.line_text}")
+        gutter = " " * len(line_number)
 
         hook_text = "╰─── "
         prefix = f"{RED}{hook_text}{BOLD}"
@@ -367,10 +369,10 @@ class Err(Generic[E]):
 
         if d.col_start >= hook_width:
             padding = " " * (d.col_start - hook_width)
-            print(f"   {BLUE}·{RESET} {padding}{prefix}{carets}{RESET}")
+            print(f"{gutter} {BLUE}·{RESET} {padding}{prefix}{carets}{RESET}")
         else:
             padding = " " * d.col_start
-            print(f"   {BLUE}·{RESET} {padding}{RED}{carets}{RESET}")
+            print(f"{gutter} {BLUE}·{RESET} {padding}{RED}{carets}{RESET}")
 
         if isinstance(d.help_msg, Some):
             print(f"\n   {CYAN}help:{RESET} {d.help_msg.value}")

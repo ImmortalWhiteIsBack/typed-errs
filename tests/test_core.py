@@ -1,3 +1,4 @@
+import re
 from enum import Enum, auto
 
 import pytest
@@ -66,3 +67,21 @@ def test_option_bubbles_nothing() -> None:
 def test_unwrap_panics_for_err() -> None:
     with pytest.raises(ValueError):
         Err(Problem.BAD_INPUT).unwrap()
+
+
+@pytest.mark.parametrize("line_num", [9, 99, 100, 1200])
+@pytest.mark.parametrize("col_start", [0, 6])
+def test_diagnostic_carets_align_with_source_span(
+    line_num: int, col_start: int, capsys: pytest.CaptureFixture[str]
+) -> None:
+    line_text = " " * col_start + "missing"
+    diagnostic = Diagnostic("config.json", line_num, line_text, col_start, col_start + 7)
+
+    Err(Problem.BAD_INPUT, diagnostic=Some(diagnostic)).print_diagnostic()
+
+    lines = re.sub(r"\x1b\[[\d;]*m", "", capsys.readouterr().out).splitlines()
+    source = next(line for line in lines if "│" in line)
+    marker = next(line for line in lines if "^" in line)
+    start = source.index("missing")
+    assert marker[start : start + 7] == "^^^^^^^"
+    assert marker.index("^") == start
